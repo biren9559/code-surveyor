@@ -1,0 +1,21 @@
+{
+  "name": "codesurveyor",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Reviews a whole codebase with Claude and turns what it finds into work orders any coding agent can pick up.",
+  "repository": { "type": "git", "url": "git+https://github.com/biren9559/code-surveyor.git" },
+  "homepage": "https://github.com/biren9559/code-surveyor#readme",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.ts",
+    "dev": "node --watch --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
