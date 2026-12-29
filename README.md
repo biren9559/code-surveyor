@@ -119,15 +119,14 @@ To change the categories, edit `src/categories.ts`. The prompts, filters, and ex
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Collect the code] --> B[Learn the code]
-  B --> C[Review it part by part]
-  C --> D{Does the quoted<br>code exist?}
-  D -- no --> Y[Disproved]
-  D -- yes --> E{Can a second reviewer<br>disprove it?}
-  E -- yes --> Y
-  E -- not sure --> Z[Needs a decision]
-  E -- no --> F[Confirmed work order]
+flowchart TD
+  A[Collect the code and learn how it is built] --> B[Review it part by part]
+  B --> C{Does the quoted code exist?}
+  C -- yes --> D{Can a second reviewer disprove it?}
+  D -- no --> E[Confirmed work order]
+  D -- not sure --> F[Needs a decision]
+  D -- yes --> G[Disproved]
+  C -- no --> G
 ```
 
 A wrong finding becomes a wrong code change once an agent acts on it, so each one passes two checks:
