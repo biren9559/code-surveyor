@@ -183,10 +183,10 @@ The default model is Claude Opus (currently Opus 5.6). That model requires 30-da
 
 ## Safety
 
-- **Your code is sent to Claude** to be read. Files that usually hold secrets (`.env`, private keys, `.npmrc`) are never opened, and values that look like keys are masked in work orders. A secret pasted into ordinary source code will still be read.
+- **Your code is sent to Claude** to be read. Files that usually hold secrets (`.env`, private keys, `.npmrc`, Terraform state and variables) and git's own `.git` folder are never opened, and values that look like keys are masked in work orders. A secret pasted into ordinary source code will still be read.
 - **Code under review can't run anything.** Reviewers can only read and search, only inside the repository. Its hooks, filters, settings, plugins, and `CLAUDE.md` are ignored, and its text is treated as material, not instructions.
 - **Nothing is changed.** The app never edits your code or posts to GitHub or GitLab.
-- **This computer only.** The app has no login, so it doesn't accept connections from the network or from other websites.
+- **This computer only.** The app has no login, so it doesn't accept connections from the network or from other websites. Other people signed in to the same computer can reach it while it runs, so don't run it on a shared one.
 - **Treat work orders from other people's code with care.** They quote that code and its tickets. The second reviewer helps, but look before you let an agent act on them unattended.
 
 ## Settings
@@ -220,7 +220,7 @@ npm test         # uses a stand-in for Claude, so it is free
 | `src/package.ts` | building work orders |
 | `public/` | the interface, in plain JavaScript without a build step |
 
-It has been tested on Windows. Nothing in it is meant to be Windows-only, but macOS and Linux have not been tried yet. If you try it there, or something doesn't work, please [open an issue](https://github.com/biren9559/code-surveyor/issues).
+It has been used on Windows. On macOS and Linux only the automated tests have been run, not a full review. If you try it there, or something doesn't work, please [open an issue](https://github.com/biren9559/code-surveyor/issues).
 
 ## License
 
