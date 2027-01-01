@@ -105,7 +105,7 @@ test('looking at a folder never runs the commands in its git settings', async ()
   const state = await readGitState(root);
   assert.equal(state.dirty, true);
   assert.deepEqual((await takeInventory(root)).files.map((f) => f.path), ['.gitattributes', 'a.txt']);
-  run('status'); // The same folder does run it when nobody is careful.
+  run('add', 'a.txt'); // The same folder does run it when nobody is careful.
   assert.ok((await readdir(root)).includes('RAN'));
 });
 
