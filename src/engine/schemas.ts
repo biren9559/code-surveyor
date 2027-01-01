@@ -78,6 +78,9 @@ const items = (v: unknown) => (Array.isArray(v) ? v.filter(isObject) : []);
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
   (allowed as readonly unknown[]).includes(v) ? (v as T) : fallback;
 
+/** A work order only ever names files of the repository, whatever the agent was talked into. */
+const isInside = (file: string) => file !== '' && !/^([/~]|[a-z]:)/i.test(file) && !file.split('/').includes('..');
+
 function readDraft(v: Loose, categories: Pick<Category, 'id' | 'subcategories'>[]): Draft | null {
   const category = categories.find((c) => c.id === v.category);
   const title = str(v.title);
@@ -96,7 +99,7 @@ function readDraft(v: Loose, categories: Pick<Category, 'id' | 'subcategories'>[
     })),
     solution: str(v.solution),
     steps: strings(v.steps),
-    filesToChange: items(v.filesToChange).map((f) => ({ path: str(f.path).replaceAll('\\', '/'), change: str(f.change) })).filter((f) => f.path),
+    filesToChange: items(v.filesToChange).map((f) => ({ path: str(f.path).replaceAll('\\', '/'), change: str(f.change) })).filter((f) => isInside(f.path)),
     acceptanceCriteria: strings(v.acceptanceCriteria),
     tests: strings(v.tests),
     risks: strings(v.risks),

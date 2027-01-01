@@ -3,6 +3,7 @@ import { rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { UserError } from '../config.ts';
+import '../safe-path.ts';
 import type { RemoteRepo } from '../types.ts';
 
 const exec = promisify(execFile);
@@ -17,12 +18,19 @@ const SAFE = [
   '-c', 'protocol.https.allow=always',
 ];
 
-function gitEnv(extraConfig: [string, string][] = []): NodeJS.ProcessEnv {
+/**
+ * `protocols` is for git's own allow list. Unlike the protocol.* settings above, a repository's
+ * settings can't override it. Only a download needs one; reading a folder never goes online,
+ * not even when a partial clone has files missing.
+ */
+function gitEnv(extraConfig: [string, string][] = [], protocols: 'https' | 'none' = 'none'): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     GIT_TERMINAL_PROMPT: '0',
     GCM_INTERACTIVE: 'never',
     GIT_LFS_SKIP_SMUDGE: '1',
+    GIT_ALLOW_PROTOCOL: protocols,
+    ...(protocols === 'none' ? { GIT_NO_LAZY_FETCH: '1' } : {}),
     GIT_CONFIG_COUNT: String(extraConfig.length),
   };
   // Passed by environment, not arguments, so a token never shows in a process list.
@@ -72,7 +80,7 @@ export async function cloneRepo(options: {
         ...(branch ? ['--branch', branch] : []),
         '--', remote.cloneUrl, folder,
       ],
-      { env: gitEnv(auth), windowsHide: true, signal, timeout: 15 * 60_000, maxBuffer: 16 * 1024 * 1024 },
+      { env: gitEnv(auth, 'https'), windowsHide: true, signal, timeout: 15 * 60_000, maxBuffer: 16 * 1024 * 1024 },
     );
   } catch (error) {
     if (signal?.aborted) throw error;

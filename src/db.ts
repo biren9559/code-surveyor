@@ -78,7 +78,7 @@ const parse = <T>(v: unknown): T | null => (typeof v === 'string' ? (JSON.parse(
 export type Store = ReturnType<typeof openStore>;
 
 export function openStore(file: string) {
-  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
+  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 }); // It holds other people's code.
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);

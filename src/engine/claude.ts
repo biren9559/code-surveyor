@@ -2,6 +2,7 @@ import { execFile, spawn } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { findSecretNames } from '../repo/inventory.ts';
+import '../safe-path.ts';
 import type { ModelAlias } from '../types.ts';
 
 export interface AgentRequest {
@@ -49,6 +50,7 @@ const TIMEOUT_MS = 30 * 60_000;
 const SECRET_FILES = [
   '.env', '.env.local', '.env.*.local', '.env.development', '.env.production', '.env.staging', '.env.test',
   '.npmrc', '.pypirc', '.netrc', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', '*.pem', '*.key', '*.p12', '*.pfx',
+  '.git-credentials', '.htpasswd', '*.ppk', '*.tfstate', '*.tfvars',
 ];
 
 /** Unusual characters could mean something in a rule, so they become "any one character". */
@@ -60,7 +62,8 @@ const asPattern = (name: string) => name.replace(/[^\w.-]/g, '?');
  * plugin, MCP server, and CLAUDE.md the repository ships.
  */
 export function buildArgs(request: Omit<AgentRequest, 'folder' | 'prompt' | 'signal' | 'onActivity'>, secretNames: string[] = []): string[] {
-  const deny = [...SECRET_FILES, ...secretNames.map(asPattern)].map((name) => `Read(**/${name})`);
+  // A remote's address in .git/config can have a token in it.
+  const deny = [...SECRET_FILES, ...secretNames.map(asPattern), '.git/**'].map((name) => `Read(**/${name})`);
   return [
     '--print',
     '--restricted',

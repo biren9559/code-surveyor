@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { loadConfig } from '../src/config.ts';
 import { splitIntoAreas } from '../src/repo/areas.ts';
-import { readGitState } from '../src/repo/git.ts';
+import { git, readGitState } from '../src/repo/git.ts';
 import { findSecretNames, isSecretFile, takeInventory } from '../src/repo/inventory.ts';
 import { checkBranchName, checkLocalFolder, looksLikeFolder, parseRemote } from '../src/repo/source.ts';
 
@@ -109,6 +109,22 @@ test('looking at a folder never runs the commands in its git settings', async ()
   assert.ok((await readdir(root)).includes('RAN'));
 });
 
+test('a folder cannot allow itself a way to run commands through git', async () => {
+  const root = await mkdtemp(path.join(temp, 'protocol-'));
+  const run = (...args: string[]) => execFileSync('git', args, { cwd: root });
+  run('init', '-q');
+  run('config', 'protocol.ext.allow', 'always');
+  run('config', 'remote.origin.url', 'ext::sh -c touch% RAN');
+  await assert.rejects(git(root, ['fetch', 'origin']), /transport 'ext' not allowed/);
+  assert.ok(!(await readdir(root)).includes('RAN'));
+});
+
+test('a program in the folder is not mistaken for git', { skip: process.platform !== 'win32' && 'only Windows looks there' }, async () => {
+  const root = await mkdtemp(path.join(temp, 'program-'));
+  await copyFile(process.execPath, path.join(root, 'git.exe'));
+  assert.match(await git(root, ['--version']), /^git version/);
+});
+
 test('secret files are found wherever they are, also when git ignores them', async () => {
   const root = await mkdtemp(path.join(temp, 'secrets-'));
   for (const f of ['.env.prod', 'app/.ENV', 'build/.env.backup', '.env.example', 'node_modules/x/.env.x', 'a.js']) {
@@ -119,7 +135,7 @@ test('secret files are found wherever they are, also when git ignores them', asy
 });
 
 test('secret files are recognised, their examples are not', () => {
-  for (const f of ['.env', 'app/.env.local', 'keys/server.pem', '.npmrc', 'id_rsa']) assert.ok(isSecretFile(f), f);
+  for (const f of ['.env', 'app/.env.local', 'keys/server.pem', '.npmrc', 'id_rsa', '.git-credentials', 'infra/prod.tfvars']) assert.ok(isSecretFile(f), f);
   for (const f of ['.env.example', 'src/env.ts', 'keyboard.key.ts', 'monkey.js']) assert.ok(!isSecretFile(f), f);
 });
 

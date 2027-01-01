@@ -12,24 +12,30 @@ export interface Grounding {
   quoteMismatch: boolean;
 }
 
+// Lengths are capped where a pattern could otherwise scan the rest of a long line again from every
+// position: one crafted line would then keep the app busy for minutes.
 const KEY_FORMATS = [
-  /\bAKIA[0-9A-Z]{16}\b/g,
-  /\b(?:ghp|gho|ghs|ghu)_[A-Za-z0-9]{20,}\b/g,
+  /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
+  /\b(?:ghp|gho|ghs|ghu|ghr)_[A-Za-z0-9]{20,}\b/g,
   /\bgithub_pat_\w{20,}\b/g,
   /\bglpat-[\w-]{16,}/g,
   /\bsk-[\w-]{20,}/g,
   /\b[rs]k_live_\w{16,}\b/g,
   /\bxox[abprs]-[\w-]{10,}/g,
   /\bAIza[\w-]{30,}/g,
-  /\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/g,
+  /\bnpm_[A-Za-z0-9]{36}\b/g,
+  /\beyJ[\w-]{10,2000}\.[\w-]{10,8000}\.[\w-]{10,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
 ];
 const ASSIGNED_SECRET =
-  /((?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key)\w*["']?\s*[:=]\s*)(["'`])[^"'`\n]{6,}\2/gi;
+  /((?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key)\w{0,40}["']?\s{0,20}[:=]\s{0,20})(["'`])[^"'`\n]{6,}\2/gi;
+
+/** The password in an address such as postgres://user:password@host. */
+const URL_PASSWORD = /(\b[a-z][a-z0-9+.-]{1,20}:\/\/[^\s:/@"'`]{0,100}:)[^\s/@"'`]{3,200}@/gi;
 
 /** Work orders travel to other tools, so key-shaped values are removed from them. */
 export function maskKeys(text: string): string {
-  return KEY_FORMATS.reduce((t, format) => t.replace(format, '[hidden]'), text);
+  return KEY_FORMATS.reduce((t, format) => t.replace(format, '[hidden]'), text).replace(URL_PASSWORD, '$1[hidden]@');
 }
 
 export function maskCode(code: string): string {

@@ -58,7 +58,17 @@ test('without a matching quote, the real lines are shown and the mismatch is fla
 test('keys are masked, ordinary code is not', () => {
   assert.equal(maskKeys(`use ghp_${'a'.repeat(36)} now`), 'use [hidden] now');
   assert.equal(maskCode('api_key: "abcdef123456"'), 'api_key: "[hidden]"');
+  assert.equal(maskCode('db = connect("postgres://app:hunter2@db/shop")'), 'db = connect("postgres://app:[hidden]@db/shop")');
+  assert.equal(maskCode('fetch("http://localhost:4700/a@b")'), 'fetch("http://localhost:4700/a@b")');
   assert.equal(maskCode('const token = readToken("file");'), 'const token = readToken("file");');
+});
+
+test('a crafted line cannot keep the app busy', () => {
+  for (const piece of ['token', 'eyJaaaaaaaaaa-', 'password ', 'a://b:']) {
+    const start = performance.now();
+    maskCode(piece.repeat(400_000 / piece.length));
+    assert.ok(performance.now() - start < 5000, piece);
+  }
 });
 
 const finding = (id: number, title: string, startLine: number, sub = 'logic', file = 'a.js') => ({

@@ -33,7 +33,7 @@ const GENERATED =
 /**
  * Files that usually hold secrets. Agents are also blocked from opening these (see engine/claude.ts).
  */
-const SECRET = /(^|\/)(\.env(\..+)?|\.npmrc|\.pypirc|\.netrc|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|p12|pfx))$/i;
+const SECRET = /(^|\/)(\.env(\..+)?|\.npmrc|\.pypirc|\.netrc|\.git-credentials|\.htpasswd|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|p12|pfx|ppk|tfstate|tfvars))$/i;
 const SECRET_OK = /\.(example|sample|template|dist)$/i;
 
 const MAX_BYTES = 400_000;

@@ -30,6 +30,7 @@ test('the agent is confined to reading, and its answer, cost, and files come bac
   assert.equal(flag('--system-prompt'), 'say "hi" & <bye> %PATH%', 'quoting survives');
   assert.ok(JSON.parse(flag('--settings')!).permissions.deny.includes('Read(**/.env)'));
   assert.ok(JSON.parse(flag('--settings')!).permissions.deny.includes('Read(**/.env.q?a)'), 'and so is every other secret file that is there');
+  assert.ok(JSON.parse(flag('--settings')!).permissions.deny.includes('Read(**/.git/**)'), 'a remote address can hold a token');
   assert.equal(got.token, null);
   assert.equal(got.prompt, 'hello');
   assert.equal(costUsd, 0.25);
